@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Modal verbs + have + V3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FFF8DC;
+    --paper: #FFFFFF;
+    --ink: #2B2410;
+    --muted: #6E6347;
+    --amber: #F2A900;
+    --amber-soft: #FFE9A8;
+    --line: #EAD9A0;
+    --ok: #2E8B57;
+    --ok-soft: #DDF3E6;
+    --bad: #C2412D;
+    --bad-soft: #FBE1DB;
+    color-scheme: light;
+    box-sizing: border-box;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #1C1810;
+      --paper: #27221A;
+      --ink: #F6EEDA;
+      --muted: #BFB394;
+      --amber: #FFC233;
+      --amber-soft: #4A3C14;
+      --line: #4A4130;
+      --ok: #5FD394;
+      --ok-soft: #1E3B2B;
+      --bad: #FF8A73;
+      --bad-soft: #45231C;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #1C1810; --paper: #27221A; --ink: #F6EEDA; --muted: #BFB394;
+    --amber: #FFC233; --amber-soft: #4A3C14; --line: #4A4130;
+    --ok: #5FD394; --ok-soft: #1E3B2B; --bad: #FF8A73; --bad-soft: #45231C;
+    color-scheme: dark;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-size: 1rem;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap {
+    width: 100%;
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: clamp(1rem, 4vw, 2.5rem) clamp(1rem, 4vw, 2rem) 3rem;
+  }
+  header h1 {
+    font-family: "Unbounded", "Manrope", system-ui, sans-serif;
+    font-weight: 700;
+    font-size: clamp(1.6rem, 5.5vw, 2.75rem);
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    margin: 0 0 .5rem;
+  }
+  header p { margin: 0 0 1.75rem; color: var(--muted); max-width: 60ch; }
+
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+    align-items: start;
+  }
+  @media (min-width: 860px) {
+    .layout { grid-template-columns: minmax(0, 1fr) 300px; }
+    .sheet { position: sticky; top: calc(1.5rem + env(safe-area-inset-top, 0px)); }
+  }
+
+  .card {
+    background: var(--paper);
+    border: 2px solid var(--line);
+    border-radius: 20px;
+    padding: clamp(1.25rem, 4vw, 2rem);
+  }
+  .qnum {
+    font-family: "Unbounded", "Manrope", sans-serif;
+    font-weight: 500;
+    font-size: .95rem;
+    color: var(--muted);
+    margin: 0 0 .75rem;
+  }
+  .task { margin: 0 0 .35rem; color: var(--muted); font-size: .95rem; }
+  .sentence {
+    font-size: clamp(1.15rem, 3.6vw, 1.45rem);
+    font-weight: 700;
+    line-height: 1.4;
+    margin: 0 0 1.5rem;
+  }
+  .gap {
+    display: inline-block;
+    min-width: 4.5em;
+    border-bottom: 3px solid var(--amber);
+    color: var(--amber);
+    text-align: center;
+  }
+
+  .options { display: grid; gap: .65rem; grid-template-columns: minmax(0, 1fr); }
+  @media (min-width: 560px) { .options { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .opt {
+    display: flex;
+    align-items: center;
+    gap: .85rem;
+    width: 100%;
+    text-align: left;
+    font: inherit;
+    font-size: 1.05rem;
+    color: var(--ink);
+    background: var(--bg);
+    border: 2px solid var(--line);
+    border-radius: 14px;
+    padding: .8rem 1rem;
+    min-height: 56px;
+    cursor: pointer;
+    transition: border-color .15s, background .15s;
+  }
+  .opt:hover:not(:disabled) { border-color: var(--amber); }
+  .opt:focus-visible, .btn:focus-visible, .cell:focus-visible, .theme:focus-visible {
+    outline: 3px solid var(--amber);
+    outline-offset: 2px;
+  }
+  .letter {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 2.1rem; height: 2.1rem;
+    border-radius: 50%;
+    background: var(--amber-soft);
+    font-family: "Unbounded", "Manrope", sans-serif;
+    font-weight: 700;
+    font-size: .9rem;
+  }
+  .opt:disabled { cursor: default; }
+  .opt.correct { border-color: var(--ok); background: var(--ok-soft); }
+  .opt.correct .letter { background: var(--ok); color: var(--paper); }
+  .opt.wrong { border-color: var(--bad); background: var(--bad-soft); }
+  .opt.wrong .letter { background: var(--bad); color: var(--paper); }
+
+  .hint-row { margin-top: 1rem; }
+  .linkbtn {
+    font: inherit; font-size: .95rem; color: var(--muted);
+    background: none; border: 0; padding: .25rem 0; cursor: pointer;
+    text-decoration: underline; text-underline-offset: 3px;
+  }
+  .hint { margin: .5rem 0 0; color: var(--muted); font-style: italic; }
+
+  .feedback {
+    margin-top: 1.25rem;
+    padding: 1rem 1.15rem;
+    border-radius: 14px;
+    border-left: 5px solid var(--ok);
+    background: var(--ok-soft);
+  }
+  .feedback.bad { border-left-color: var(--bad); background: var(--bad-soft); }
+  .feedback strong { display: block; margin-bottom: .25rem; }
+  .feedback p { margin: 0; }
+
+  .nav {
+    display: flex;
+    justify-content: space-between;
+    gap: .75rem;
+    margin-top: 1.5rem;
+    flex-wrap: wrap;
+  }
+  .btn {
+    font: inherit; font-weight: 700; font-size: 1rem;
+    border-radius: 999px;
+    padding: .8rem 1.5rem;
+    min-height: 48px;
+    cursor: pointer;
+    border: 2px solid var(--ink);
+    background: transparent;
+    color: var(--ink);
+  }
+  .btn.primary { background: var(--amber); border-color: var(--amber); color: #2B2410; }
+  .btn:disabled { opacity: .4; cursor: default; }
+
+  /* Answer sheet */
+  .sheet h2 {
+    font-family: "Unbounded", "Manrope", sans-serif;
+    font-weight: 500;
+    font-size: 1.05rem;
+    margin: 0 0 .25rem;
+  }
+  .sheet .sub { margin: 0 0 1rem; color: var(--muted); font-size: .9rem; }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: .5rem;
+  }
+  .cell {
+    font: inherit;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    aspect-ratio: 1 / 1.1;
+    border-radius: 12px;
+    border: 2px dashed var(--line);
+    background: transparent;
+    color: var(--ink);
+    cursor: pointer;
+    padding: 0;
+  }
+  .cell .n { font-size: .75rem; color: var(--muted); }
+  .cell .a { font-family: "Unbounded", "Manrope", sans-serif; font-weight: 700; font-size: 1.05rem; min-height: 1.4em; }
+  .cell.current { border-style: solid; border-color: var(--amber); }
+  .cell.ok { border-style: solid; border-color: var(--ok); background: var(--ok-soft); }
+  .cell.no { border-style: solid; border-color: var(--bad); background: var(--bad-soft); }
+  .score {
+    margin-top: 1.25rem;
+    font-family: "Unbounded", "Manrope", sans-serif;
+    font-size: 2rem; font-weight: 700; line-height: 1;
+  }
+  .score small { font-family: "Manrope", sans-serif; font-size: .9rem; font-weight: 500; color: var(--muted); display: block; margin-top: .35rem; }
+
+  /* Results */
+  .result h2 {
+    font-family: "Unbounded", "Manrope", sans-serif;
+    font-size: clamp(1.4rem, 4.5vw, 2rem);
+    margin: 0 0 .5rem;
+  }
+  .result p { margin: 0 0 1.5rem; color: var(--muted); max-width: 55ch; }
+  .review { list-style: none; padding: 0; margin: 0 0 1.5rem; display: grid; gap: .6rem; }
+  .review li {
+    padding: .75rem 1rem; border-radius: 12px; background: var(--bg);
+    border-left: 5px solid var(--ok);
+  }
+  .review li.no { border-left-color: var(--bad); }
+  .review .s { font-weight: 700; display: block; }
+  .review .r { color: var(--muted); font-size: .92rem; }
+
+  .theme {
+    position: absolute; top: calc(1rem + env(safe-area-inset-top, 0px)); right: 1rem;
+    font: inherit; font-size: 1.1rem;
+    width: 44px; height: 44px; border-radius: 50%;
+    border: 2px solid var(--line); background: var(--paper); color: var(--ink);
+    cursor: pointer;
+  }
+  [hidden] { display: none !important; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<button class="theme" id="theme" aria-label="Змінити тему">◐</button>
+<div class="wrap">
+  <header>
+    <h1>Modal verbs + have + V3</h1>
+    <p>9 завдань: should have, shouldn’t have, must have, might (not) have, can’t have, could have. Оберіть одну правильну відповідь.</p>
+  </header>
+
+  <div class="layout">
+    <main class="card" id="main" aria-live="polite"></main>
+
+    <aside class="card sheet" aria-label="Бланк відповідей">
+      <h2>Бланк відповідей</h2>
+      <p class="sub">Натисніть на номер, щоб перейти до завдання</p>
+      <div class="grid" id="grid"></div>
+      <div class="score" id="score">0/9<small>правильних відповідей</small></div>
+    </aside>
+  </div>
+</div>
+
+<script>
+const L = ["А", "Б", "В"];
+const Q = [
+  { t: "Оберіть правильний варіант:", s: "You look freezing. You ___ worn a coat.", o: ["should have", "might not have", "could have"], c: 0,
+    h: "Це докір: на жаль, ти цього не зробив.",
+    e: "Should have + V3 — критика або жаль щодо минулого: «Тобі слід було вдягти пальто» (але ти не вдягнув)." },
+  { t: "Оберіть правильний варіант:", s: "Ask that question again; the teacher ___ heard you.", o: ["shouldn’t have", "could have", "can’t have"], c: 2,
+    h: "Ми впевнені, що вчитель не почув.",
+    e: "Can’t have + V3 — впевненість, що чогось не було: «Вчитель не міг тебе почути», тому треба перепитати." },
+  { t: "Оберіть правильний варіант:", s: "Your brother has been using your email account. You ___ told him your password.", o: ["must have", "mustn’t have", "couldn’t have"], c: 0,
+    h: "Логічний висновок із фактів.",
+    e: "Must have + V3 — майже стовідсотковий висновок: «Ти, мабуть, сказав йому пароль». Mustn’t have для висновків про минуле не вживається." },
+  { t: "Оберіть правильний варіант:", s: "Jack is really upset. You ___ laughed at him!", o: ["may not have", "can’t have", "shouldn’t have"], c: 2,
+    h: "Ти це зробив, і це було погано.",
+    e: "Shouldn’t have + V3 — докір за дію, яка вже сталася: «Не слід було з нього сміятися»." },
+  { t: "Оберіть правильний варіант:", s: "I sent you a postcard, but you ___ received it yet.", o: ["may have", "should have", "might not have"], c: 2,
+    h: "Зверніть увагу на слово yet і союз but.",
+    e: "Might not have + V3 — припущення, що чогось ще не сталося: «Можливо, ти її ще не отримав»." },
+  { t: "Оберіть правильний варіант:", s: "Your phone is dead. You ___ recharged it this morning.", o: ["might have", "shouldn’t have", "can’t have"], c: 2,
+    h: "Факт (розряджений телефон) робить цю дію неможливою.",
+    e: "Can’t have + V3 — впевненість, що дії не було: «Не може бути, щоб ти зарядив його зранку», адже телефон розряджений." },
+  { t: "Оберіть правильний варіант:", s: "I can’t remember when I last saw you. Maybe it was last April, or it ___ been in the summer.", o: ["might have", "must have", "can’t have"], c: 0,
+    h: "Мовець не впевнений — maybe.",
+    e: "Might have + V3 — невпевнене припущення про минуле: «А може, це було влітку»." },
+  { t: "Оберіть правильний варіант:", s: "You ___ invited Sam to your party. He’s a really nice guy.", o: ["can’t have", "should have", "might not have"], c: 1,
+    h: "Ти не запросив Сема — і дарма.",
+    e: "Should have + V3 — жаль чи порада щодо минулого: «Тобі слід було запросити Сема», він гарний хлопець." },
+  { t: "Оберіть правильний варіант:", s: "Let’s run for the bus. It ___ left yet.", o: ["should have", "may have", "might not have"], c: 2,
+    h: "Чому є сенс бігти? Зверніть увагу на yet.",
+    e: "Might not have + V3 — «Можливо, він ще не поїхав», тому є сенс бігти." }
+];
+
+let answers = Array(Q.length).fill(null);
+let cur = 0;
+let showResults = false;
+const main = document.getElementById("main");
+const grid = document.getElementById("grid");
+const scoreEl = document.getElementById("score");
+
+function esc(s) { return s.replace(/[&<>]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[ch])); }
+function sentenceHTML(s) { return esc(s).replace("___", '<span class="gap">?</span>'); }
+function score() { return answers.reduce((n, a, i) => n + (a === Q[i].c ? 1 : 0), 0); }
+
+function renderSheet() {
+  grid.innerHTML = Q.map((q, i) => {
+    const a = answers[i];
+    let cls = "cell";
+    if (a !== null) cls += a === q.c ? " ok" : " no";
+    if (i === cur && !showResults) cls += " current";
+    return `<button class="${cls}" data-i="${i}" aria-label="Завдання ${i + 1}${a !== null ? ", відповідь " + L[a] : ""}"><span class="n">${i + 1}</span><span class="a">${a !== null ? L[a] : ""}</span></button>`;
+  }).join("");
+  grid.querySelectorAll(".cell").forEach(b => b.onclick = () => { cur = +b.dataset.i; showResults = false; render(); });
+  scoreEl.innerHTML = `${score()}/${Q.length}<small>правильних відповідей</small>`;
+}
+
+function renderQuestion() {
+  const q = Q[cur], a = answers[cur], done = a !== null;
+  const all = answers.every(x => x !== null);
+  main.innerHTML = `
+    <p class="qnum">Завдання ${cur + 1} з ${Q.length}</p>
+    <p class="task">${q.t}</p>
+    ${q.s ? `<p class="sentence">${sentenceHTML(q.s)}</p>` : `<div style="height:.75rem"></div>`}
+    <div class="options">
+      ${q.o.map((o, i) => {
+        let cls = "opt";
+        if (done && i === q.c) cls += " correct";
+        else if (done && i === a) cls += " wrong";
+        return `<button class="${cls}" data-i="${i}" ${done ? "disabled" : ""}><span class="letter">${L[i]}</span><span>${esc(o)}</span></button>`;
+      }).join("")}
+    </div>
+    ${done ? `<div class="feedback ${a === q.c ? "" : "bad"}"><strong>${a === q.c ? "Правильно!" : "Неправильно. Правильна відповідь: " + L[q.c]}</strong><p>${q.e}</p></div>`
+           : `<div class="hint-row"><button class="linkbtn" id="hintBtn">Показати підказку</button><p class="hint" id="hint" hidden>${q.h}</p></div>`}
+    <div class="nav">
+      <button class="btn" id="prev" ${cur === 0 ? "disabled" : ""}>Назад</button>
+      ${all ? `<button class="btn primary" id="finish">Переглянути результат</button>`
+            : `<button class="btn primary" id="next" ${cur === Q.length - 1 ? "disabled" : ""}>Далі</button>`}
+    </div>`;
+  main.querySelectorAll(".opt").forEach(b => b.onclick = () => { answers[cur] = +b.dataset.i; renderQuestion(); renderSheet(); });
+  const hb = document.getElementById("hintBtn");
+  if (hb) hb.onclick = () => { document.getElementById("hint").hidden = false; hb.hidden = true; };
+  document.getElementById("prev").onclick = () => { cur--; render(); };
+  const nx = document.getElementById("next");
+  if (nx) nx.onclick = () => {
+    const nextOpen = answers.findIndex((x, i) => i > cur && x === null);
+    cur = nextOpen !== -1 ? nextOpen : Math.min(cur + 1, Q.length - 1);
+    render();
+  };
+  const fin = document.getElementById("finish");
+  if (fin) fin.onclick = () => { showResults = true; render(); };
+}
+
+function renderResults() {
+  const s = score();
+  const msg = s === Q.length ? "Бездоганно! Ви впевнено розрізняєте всі конструкції."
+    : s >= 7 ? "Добрий результат. Перегляньте завдання з помилками нижче."
+    : "Варто ще раз повторити правило і пройти тест знову.";
+  main.innerHTML = `
+    <div class="result">
+      <h2>Ваш результат: ${s} з ${Q.length}</h2>
+      <p>${msg}</p>
+      <ul class="review">
+        ${Q.map((q, i) => {
+          const ok = answers[i] === q.c;
+          const shown = q.s ? q.s.replace("___", q.o[q.c]) : "Помилка: " + q.o[q.c];
+          return `<li class="${ok ? "" : "no"}"><span class="s">${i + 1}. ${esc(shown)}</span><span class="r">${ok ? "Правильно" : "Ваша відповідь: " + L[answers[i]] + " (" + esc(q.o[answers[i]]) + ")"}</span></li>`;
+        }).join("")}
+      </ul>
+      <button class="btn primary" id="restart">Пройти ще раз</button>
+    </div>`;
+  document.getElementById("restart").onclick = () => { answers = Array(Q.length).fill(null); cur = 0; showResults = false; render(); };
+}
+
+function render() {
+  showResults ? renderResults() : renderQuestion();
+  renderSheet();
+  if (window.innerWidth < 860) main.scrollIntoView({ block: "start", behavior: "auto" });
+}
+
+document.getElementById("theme").onclick = () => {
+  const root = document.documentElement;
+  const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  root.dataset.theme = dark ? "light" : "dark";
+};
+
+renderQuestion(); renderSheet();
+</script>
+</body>
+</html>
